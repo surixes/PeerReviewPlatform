@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — PeerReview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        muted: "#8b8b8b",
+                        panel: "#eaeaea",
+                        bg: "#f6f6f6"
+                    },
+                    boxShadow: {
+                        'custom': '0 6px 18px rgba(15, 15, 15, 0.06)',
+                    },
+                    borderRadius: {
+                        'custom': '14px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Roboto', Arial, sans-serif;
+        }
+
+        .custom-shadow {
+            box-shadow: 0 6px 18px rgba(15, 15, 15, 0.06);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#f6f6f6] flex items-center justify-center p-6">
+    <div class="w-full max-w-[520px] bg-[#eaeaea] rounded-[18px] p-7 custom-shadow">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 mb-4">
+            <div class="font-bold text-sm px-3 py-2 rounded-[10px] bg-black/5">
+                PeerReview
+            </div>
+            <div>
+                <h1 class="text-lg font-semibold text-gray-900">Войти в аккаунт</h1>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <form th:action="@{/users/login}" th:method="post">
+            <!-- Indent Field -->
+            <div>
+                <label for="username" class="block text-[13px] text-gray-700 mb-1.5">Email or username</label>
+                <input id="username" name="username" th:value="${username}" type="text" placeholder="username"
+                    required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <label for="password" class="block text-[13px] text-gray-700 mb-1.5">Пароль</label>
+                <input id="password" name="password" type="password" placeholder="Введите пароль" required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="flex items-center justify-between">
+                <label class="flex items-center text-[13px] text-gray-700">
+                    <input type="checkbox" name="remember-me" class="rounded border-black/20 text-black focus:ring-black/10">
+                    <span class="ml-2">Запомнить меня</span>
+                </label>
+                <a href="#" class="text-[13px] text-gray-700 hover:underline">Забыли пароль?</a>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 mt-5">
+                <button type="submit"
+                    class="flex-1 py-2.5 px-3 rounded-[12px] bg-white font-semibold text-sm custom-shadow hover:bg-gray-50 transition-colors">
+                    Войти
+                </button>
+            </div>
+            </form>
+
+            <!-- Error message (заменить существующий <p class="text-danger" ...>) -->
+            <div th:if="${badCredentials}" role="alert" aria-live="polite" class="mt-4">
+                <div class="flex items-start gap-3 rounded-[12px] bg-red-50 border border-red-100 px-4 py-3">
+                    <!-- Иконка (встроенная SVG) -->
+                    <svg class="w-5 h-5 text-red-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M8.257 3.099c.765-1.36 2.72-1.36 3.485 0l6.518 11.59A1.75 1.75 0 0116.518 17H3.482a1.75 1.75 0 01-1.742-2.311L8.257 3.1zM11 13a1 1 0 10-2 0 1 1 0 002 0zm-1-7a.9.9 0 00-.9.9v3.2c0 .497.403.9.9.9s.9-.403.9-.9V6.9A.9.9 0 0010 6z"
+                            clip-rule="evenodd" />
+                    </svg>
+            
+                    <!-- Текст ошибки -->
+                    <div class="text-sm">
+                        <p class="font-medium text-red-700">Неверный логин или пароль.</p>
+                        <p class="text-[13px] text-red-600/90">Проверьте введённые данные и попробуйте снова.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Link -->
+            <div class="text-center text-[13px] text-[#8b8b8b] mt-4">
+                Нет аккаунта? <a href="/users/register" class="text-gray-700 hover:underline">Зарегистрироваться</a>
+            </div>
+    </div>
+</body>
+
+</html>

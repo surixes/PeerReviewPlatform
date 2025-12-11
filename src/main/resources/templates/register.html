@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — PeerReview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        muted: "#8b8b8b",
+                        panel: "#eaeaea",
+                        bg: "#f6f6f6"
+                    },
+                    boxShadow: {
+                        'custom': '0 6px 18px rgba(15, 15, 15, 0.06)',
+                    },
+                    borderRadius: {
+                        'custom': '14px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Roboto', Arial, sans-serif;
+        }
+
+        .custom-shadow {
+            box-shadow: 0 6px 18px rgba(15, 15, 15, 0.06);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#f6f6f6] flex items-center justify-center p-6">
+    <div class="w-full max-w-[520px] bg-[#eaeaea] rounded-[18px] p-7 custom-shadow">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 mb-4">
+            <div class="font-bold text-sm px-3 py-2 rounded-[10px] bg-black/5">
+                PeerReview
+            </div>
+            <div>
+                <h1 class="text-lg font-semibold text-gray-900">Создать аккаунт</h1>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <form th:action="@{/users/register}" th:method="post" th:object="${userRegistrationDto}">
+            <!-- Email Field -->
+            <div>
+                <label for="email" class="block text-[13px] text-gray-700 mb-1.5">Email</label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <!-- Username Field -->
+            <div>
+                <label for="username" class="block text-[13px] text-gray-700 mb-1.5">Логин</label>
+                <input id="username" name="username" type="text" placeholder="yourusername" required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <!-- Name Fields Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Last Name -->
+                <div>
+                    <label for="lastName" class="block text-[13px] text-gray-700 mb-1.5">Фамилия</label>
+                    <input id="lastName" name="lastName" type="text" placeholder="Иванов" required
+                        class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+                </div>
+
+                <!-- First Name -->
+                <div>
+                    <label for="firstName" class="block text-[13px] text-gray-700 mb-1.5">Имя</label>
+                    <input id="firstName" name="firstName" type="text" placeholder="Иван" required
+                        class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+                </div>
+            </div>
+
+            <!-- Middle Name (Optional) -->
+            <div>
+                <label for="middleName" class="block text-[13px] text-gray-700 mb-1.5">
+                    Отчество <span class="text-[#8b8b8b]">(необязательно)</span>
+                </label>
+                <input id="middleName" name="middleName" type="text" placeholder="Иванович"
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <!-- Role Selection -->
+            <div>
+                <label for="role" class="block text-[13px] text-gray-700 mb-1.5">Роль</label>
+                <select id="role" name="role" required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10 appearance-none">
+                    <option value="STUDENT">Студент</option>
+                    <option value="TEACHER">Преподаватель</option>
+                    <option value="ADMIN">Сотрудник</option>
+                </select>
+            </div>
+
+            <!-- Confirmation Code Field (Hidden by default) -->
+            <div id="confirmCodeField" class="hidden">
+                <label for="confirmCode" class="block text-[13px] text-gray-700 mb-1.5">Код подтверждения</label>
+                <input id="confirmCode" name="confirmCode" type="text" placeholder="Введите код подтверждения"
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+                <p class="text-[13px] text-[#8b8b8b] mt-1.5">
+                    Введите код, который вы получили от администрации. Только для преподавателей и сотрудников.
+                </p>
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <label for="password" class="block text-[13px] text-gray-700 mb-1.5">Пароль</label>
+                <input id="password" name="password" type="password" placeholder="Придумайте пароль" required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <div>
+                <label for="confirmPassword" class="block text-[13px] text-gray-700 mb-1.5">Повторите пароль</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Повторите пароль" required
+                    class="w-full px-3 py-3 rounded-[12px] border border-black/5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 mt-5">
+                <button type="submit"
+                    class="flex-1 py-2.5 px-3 rounded-[12px] bg-white font-semibold text-sm custom-shadow hover:bg-gray-50 transition-colors">
+                    Зарегистрироваться
+                </button>
+            </div>
+        </form>
+
+        <!-- Footer Link -->
+        <div class="text-center text-[13px] text-[#8b8b8b] mt-4">
+            Уже есть аккаунт? <a href="/users/login" class="text-gray-700 hover:underline">Войти</a>
+        </div>
+    </div>
+
+    <script>
+        // Role change handler
+        function onRoleChange() {
+            const roleSelect = document.getElementById('role');
+            const confirmCodeField = document.getElementById('confirmCodeField');
+            const confirmCodeInput = document.getElementById('confirmCode');
+
+            if (!roleSelect || !confirmCodeField) return;
+
+            const selectedRole = roleSelect.value;
+            const shouldShowCode = selectedRole === 'TEACHER' || selectedRole === 'ADMIN';
+
+            // Toggle visibility
+            if (shouldShowCode) {
+                confirmCodeField.classList.remove('hidden');
+            } else {
+                confirmCodeField.classList.add('hidden');
+                // Clear input when hidden
+                if (confirmCodeInput) {
+                    confirmCodeInput.value = '';
+                }
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            const roleSelect = document.getElementById('role');
+            if (roleSelect) {
+                roleSelect.addEventListener('change', onRoleChange);
+                // Initial check
+                onRoleChange();
+            }
+        });
+    </script>
+</body>
+
+</html>

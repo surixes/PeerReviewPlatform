@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление курсами — PeerReview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        muted: "#8b8b8b",
+                        panel: "#eaeaea",
+                        bg: "#f6f6f6"
+                    },
+                    boxShadow: {
+                        'custom': '0 2px 6px rgba(0, 0, 0, 0.08)'
+                    },
+                    borderRadius: {
+                        'custom': '12px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Roboto', Arial, sans-serif;
+            background: #f6f6f6;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 8px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 140px;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        input:checked~.modal {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-[#eaeaea] shadow-sm">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="font-bold text-sm px-3 py-2 rounded bg-black/5">
+                    PeerReview
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-sm text-[#8b8b8b]">
+                        Роль: <span class="font-semibold text-black"
+                            th:text="${user?.roles[0]?.name ?: 'Администратор'}">
+                            Преподаватель
+                        </span>
+                    </div>
+
+                    <!-- Меню в шапке: детали без JS -->
+                    <details class="relative">
+                        <summary
+                            class="w-8 h-8 rounded bg-black/5 flex items-center justify-center cursor-pointer list-none">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </summary>
+                        <div class="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg">
+                            <div class="py-2">
+                                <a th:href="@{/}" class="block px-4 py-2 text-sm hover:bg-gray-50">На главную</a>
+                                <a th:href="@{/profile/assignments}"
+                                    class="block px-4 py-2 text-sm hover:bg-gray-50">Профиль</a>
+                                <form th:action="@{/users/logout}" method="post" class="px-4 py-2">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <button type="submit" class="w-full text-left text-sm text-red-600">Выйти</button>
+                                </form>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <div class="mb-6">
+            <h1 class="text-2xl font-semibold">Управление курсами</h1>
+            <div class="text-sm text-[#8b8b8b] mt-1">Панель для создания и управления курсами</div>
+        </div>
+
+        <div class="bg-[#eaeaea] rounded-lg p-4 shadow-sm mb-4">
+            <div class="flex items-center justify-center space-x-4">
+                <a th:href="@{/create/course}"
+                    class="px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 bg-white text-black shadow">
+                    Создать курс
+                </a>
+                <a th:href="@{/create/assignment}"
+                    class="px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 bg-transparent text-gray-700 hover:bg-white/50">
+                    Создать задание
+                </a>
+                <a th:href="@{/create/course-membership}"
+                    class="px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 bg-transparent text-gray-700 hover:bg-white/50">
+                    Добавить студентов
+                </a>
+            </div>
+        </div>
+
+        <!-- Список существующих курсов -->
+        <div class="bg-white rounded-lg p-6 shadow-sm mb-6">
+            <h2 class="text-lg font-semibold mb-4">Все курсы</h2>
+
+            <div th:if="${courses != null and courses.courses != null and not #lists.isEmpty(courses.courses)}"
+                class="space-y-4">
+                <div th:each="course : ${courses.courses}"
+                    class="border border-gray-200 rounded-lg p-5 hover:bg-gray-50 transition-colors">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800 text-lg mb-1" th:text="${course.title}">
+                                Название курса
+                            </h3>
+                            <div class="text-sm text-gray-500 mb-3">
+                                <!-- Создатель: -->
+                                <span
+                                    th:text="${'Владелец курса: ' + (course.owner?.fullName != null ? course.owner.fullName : (course.owner != null ? 'ID ' + course.owner : 'Не указан'))}">
+                                    Создатель: Иван Иванов
+                                </span>
+                            </div>
+                            <div class="flex items-center text-xs text-gray-400">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                                <span>Создан:</span>
+                                <span class="font-medium ml-1"
+                                    th:text="${#temporals.format(course.createdAt, 'dd.MM.yyyy')}">
+                                    01.12.2024
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки управления курсом -->
+                        <div class="flex items-center gap-2 ml-4">
+                            <!-- Кнопка редактирования -->
+                            <label th:attr="for='edit-modal-' + ${course.id}"
+                                class="cursor-pointer px-3 py-1.5 bg-blue-50 text-blue-700 rounded text-sm font-medium hover:bg-blue-100 transition-colors">
+                                Редактировать
+                            </label>
+
+                            <!-- Кнопка удаления -->
+                            <form th:action="@{'/create/course/delete/' + ${course.id}}" method="post"
+                                onsubmit="return confirm('Вы уверены, что хотите удалить этот курс?');" class="inline">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <button type="submit"
+                                    class="px-3 py-1.5 bg-red-50 text-red-700 rounded text-sm font-medium hover:bg-red-100 transition-colors">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сообщение если нет курсов -->
+            <div th:if="${courses == null or courses.courses == null or #lists.isEmpty(courses.courses)}"
+                class="text-center text-gray-500 py-8 border-2 border-dashed border-gray-200 rounded-lg">
+                <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+                <p class="text-sm font-medium text-gray-600 mb-1">Нет созданных курсов</p>
+                <p class="text-xs text-gray-400">Создайте свой первый курс с помощью формы выше</p>
+            </div>
+        </div>
+
+        <!-- Форма создания курса -->
+        <div id="create-course" class="tab-content active">
+            <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h2 class="text-lg font-semibold mb-4">Создание нового курса</h2>
+
+                <form th:action="@{/create/course/create}" method="post" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">
+                            Название курса <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="title" placeholder="Введите название курса..."
+                            class="w-full px-3 py-2 rounded border border-gray-300 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                            required>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit"
+                            class="px-6 py-3 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm">
+                            Создать курс
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальные окна редактирования для каждого курса -->
+        <div th:if="${courses != null and courses.courses != null}" th:each="course : ${courses.courses}">
+
+            <!-- Скрытый чекбокс для управления модальным окном -->
+            <input type="checkbox" th:id="'edit-modal-' + ${course.id}" class="hidden">
+
+            <!-- Модальное окно редактирования -->
+            <label th:attr="for='edit-modal-' + ${course.id}" class="modal cursor-pointer">
+                <label class="modal-content relative" for="" onclick="event.stopPropagation();">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Редактирование курса</h3>
+                            <label th:attr="for='edit-modal-' + ${course.id}"
+                                class="cursor-pointer text-gray-400 hover:text-gray-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </label>
+                        </div>
+
+                        <form th:action="@{'/create/course/update/' + ${course.id}}" method="post" class="space-y-4">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Название курса <span class="text-red-500">*</span>
+                                </label>
+                                <!-- Исправлено: course.title вместо course?.course?.title -->
+                                <input type="text" name="title" th:value="${course.title}"
+                                    placeholder="Введите название курса..."
+                                    class="w-full px-3 py-2 rounded border border-gray-300 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                                    required>
+                            </div>
+                            <div class="pt-2 flex justify-end gap-3">
+                                <label th:attr="for='edit-modal-' + ${course.id}"
+                                    class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors cursor-pointer">
+                                    Отмена
+                                </label>
+                                <button type="submit"
+                                    class="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors">
+                                    Сохранить изменения
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </label>
+            </label>
+        </div>
+    </main>
+</body>
+
+</html>

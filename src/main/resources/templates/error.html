@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ошибка — PeerReview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        muted: "#8b8b8b",
+                        panel: "#eaeaea",
+                        bg: "#f6f6f6"
+                    },
+                    boxShadow: {
+                        'custom': '0 2px 6px rgba(0, 0, 0, 0.08)'
+                    },
+                    borderRadius: {
+                        'custom': '12px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Roboto', Arial, sans-serif;
+            background: #f6f6f6;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-[#eaeaea] shadow-sm">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="font-bold text-sm px-3 py-2 rounded bg-black/5">
+                    PeerReview
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Меню в шапке: детали без JS -->
+                    <details class="relative">
+                        <summary
+                            class="w-8 h-8 rounded bg-black/5 flex items-center justify-center cursor-pointer list-none">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </summary>
+                        <div class="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg">
+                            <div class="py-2">
+                                <a th:href="@{/}" class="block px-4 py-2 text-sm hover:bg-gray-50">На главную</a>
+                                <a th:href="@{/profile/assignments}"
+                                    class="block px-4 py-2 text-sm hover:bg-gray-50">Профиль</a>
+                                <form th:action="@{/users/logout}" method="post" class="px-4 py-2">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <button type="submit" class="w-full text-left text-sm text-red-600">Выйти</button>
+                                </form>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="max-w-md mx-auto">
+            <!-- Иконка ошибки -->
+            <div class="text-center mb-6">
+                <div class="inline-block p-4 rounded-full bg-red-50 mb-4">
+                    <svg class="w-12 h-12 text-red-600" fill="currentColor" viewBox="0 0 20 20"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+
+                <h1 class="text-2xl font-semibold mb-2">
+                    Что-то пошло не так
+                </h1>
+                <p class="text-[#8b8b8b]">
+                    Произошла ошибка. Пожалуйста, попробуйте снова.
+                </p>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="bg-white rounded-lg p-6 shadow-sm space-y-3">
+                <a th:href="@{/}"
+                    class="block w-full px-4 py-3 bg-black text-white text-center rounded-lg font-medium hover:bg-gray-800 transition-colors">
+                    На главную
+                </a>
+
+                <button onclick="history.back()"
+                    class="block w-full px-4 py-3 border border-gray-300 text-center rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                    Назад
+                </button>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
