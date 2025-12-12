@@ -35,7 +35,6 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import com.example.peer_review_platform.models.exceptions.ReviewNotFoundException;
 import com.example.peer_review_platform.models.exceptions.UserNotFoundException;
 
 @Slf4j
@@ -50,22 +49,6 @@ public class ReviewServiceImpl implements ReviewService {
     private final UserRepository userRepository;
     private final SubmissionRepository submissionRepository;
     private final AssignmentCompletionService assignmentCompletionService;
-
-    @Override
-    @Transactional(readOnly = true)
-    public PendingReviewsMainPageDto getActiveReviewForUser(Long userId) { // Not used
-        Review review = reviewRepository.findActiveReviewByUserId(userId);
-        if (review == null) {
-            throw new ReviewNotFoundException("Ревью для этого пользователя '" + userId + "' не найдено");
-        }
-        PendingReviewsMainPageDto dto = new PendingReviewsMainPageDto();
-        dto.setCode("PR-" + (review.getId() != null ? review.getId() : "unknown"));
-        dto.setReviewer("User_"
-                + (review.getSubmission().getAuthor().getId() != null ? review.getSubmission().getAuthor().getId()
-                        : "unknown"));
-        dto.setStatus(determineStatus(review.getIsActive(), review.getIsCompleted()));
-        return dto;
-    }
 
     @Override
     @Transactional(readOnly = true)
