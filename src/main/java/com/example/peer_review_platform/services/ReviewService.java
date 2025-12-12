@@ -12,8 +12,6 @@ import com.example.peer_review_platform.dtos.ReviewSubmissionDto;
 
 public interface ReviewService {
 
-    PendingReviewsMainPageDto getActiveReviewForUser(Long userId);
-
     List<PendingReviewsMainPageDto> getAssignedToReviewSubmissionsForUser(Long userId);
 
     List<AssignedReviewsMainPage> getPendingReviewsForAssignedSubmissionForUser(Long userId);
